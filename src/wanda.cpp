@@ -136,7 +136,7 @@ void Wanda :: parse_runtime_arguments(vector<string> &args) {
       formalism = arg.substr(9);
     else if (arg.substr(0,13) == "--firstorder=")
       firstorder = arg.substr(13);
-    else if (arg.substr(0,13) == "--firstordernon=")
+    else if (arg.substr(0,16) == "--firstordernon=")
       firstordernont = arg.substr(16);
     else if (arg.substr(0,10) == "--disable=")
       disable = arg.substr(10);
@@ -302,6 +302,10 @@ void Wanda :: read_system(string filename) {
   if (filename == "--manual") {
     InputReaderAFSM reader;
     if (!reader.read_manually(Sigma, rules)) aborted = true;
+    return;
+  }
+  if (!ifstream(filename.c_str()).good()) {
+    error = "Failed to open file: " + filename + ".";
     return;
   }
 

@@ -249,6 +249,11 @@ void Converter :: convert(string form1, string form2, string fname) {
   XMLReader x;
   InputReaderAFS iafs;
   InputReaderATRS iatrs;
+
+  if (!ifstream(fname.c_str()).good()) {
+    cout << "Could not read file " << fname << "." << endl;
+    return;
+  }
   
   // check the things where we don't need to bother reading anything
   if (form1 == form2 && form1 != "afsm") { output(read_file(fname), form2, fname); return; }

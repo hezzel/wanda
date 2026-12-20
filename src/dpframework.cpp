@@ -1035,7 +1035,7 @@ bool DependencyFramework :: horpo_processor(DPProblem *prob,
   }
   else {
     wout.verbose_print("Unfortunately, our attempt with HORPO met "
-      "with little succes.\n");
+      "with little success.\n");
     wout.abort_method("horpo redpair");
     return false;
   }

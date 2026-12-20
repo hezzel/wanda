@@ -436,7 +436,7 @@ string FirstOrderSplitter :: determine_termination_main(
 
   // get results
   ifstream ifile(resultfile);
-  if (ifile.eof()) {
+  if (!ifile.good()) {
     reason = "First-order termination prover did not provide a result.\n";
     return "MAYBE";
   }
@@ -506,7 +506,7 @@ string FirstOrderSplitter :: determine_nontermination(
 
   // get result
   ifstream ifile(resultfile);
-  if (ifile.eof()) return "MAYBE";
+  if (!ifile.good()) return "MAYBE";
   string result;
   getline(ifile, result);
   if (result != "NO") return result;

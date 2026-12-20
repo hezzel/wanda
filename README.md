@@ -53,7 +53,8 @@ Command-line arguments:
     prover and SAT solver are not expected to be in the resources
     directory, but rather available from the path.  This will also
     cause temporary files to be written in the current directory
-    rather than a dedicated resource directory.
+    rather than a dedicated resource directory. First-order files in
+    xml formats are not supported when this option is used.
   * --disable=\<list\>, -d \<list\>
     You can disable certain features of WANDA; for example to
     disable non-termination proving and rules removal, use
@@ -100,12 +101,13 @@ Command-line arguments:
   * --style=\<style\>, -y \<style\>
     Creates output of the given style for the proof; default is plain.
     Possible styles are:
-    - html: creates a single html-page
     - plain: just ascii
     - ansi: just ascii, but with ansi-colour characters
     - utf: prints to the terminal using utf8-characters
     - ansiutf: prints to the terminal using utf8-characters and
       ansi-colour
+    - html: creates a page with codes (though not a proper html page
+      at this time)
   * --output=\<filename\>, -o \<filename\>
     Prints only the YES/NO/MAYBE to stdout, and the rest to the given
     file.

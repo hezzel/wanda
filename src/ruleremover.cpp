@@ -66,7 +66,7 @@ bool RuleRemover :: remove_rules(Alphabet &F, Ruleset &R) {
     }
     if (R.empty()) {
       if (removed_something)
-        wout.print("All rules were succesfully removed.  Thus, "
+        wout.print("All rules were successfully removed.  Thus, "
           "termination of the original system has been reduced to "
           "termination of the beta-rule, which is well-known to "
           "hold.\n");

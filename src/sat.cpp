@@ -18,7 +18,6 @@
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
-#include <iostream>
 
 SatSolver :: SatSolver() {
   set_resource_dir(true);
@@ -78,6 +77,16 @@ bool SatSolver :: solve(PFormula &formula) {
     // generate a file with all restrictions in the SAT competition format
     int size = con->query_number_children();
     FILE *fout = fopen((resource_dir + "input").c_str(), "w");
+    if (fout == NULL) {
+      static bool warned = false;
+      if (!warned) {
+        fprintf(stderr, "Could not open %sinput; is the resource directory in "
+          "the right place relative to the caller?  This means the SAT solver "
+          "cannot be used!\n", resource_dir.c_str());
+        warned = true;
+      }
+      return false;
+    }
     fprintf(fout, "p cnf %d %d\n", vars.query_size(), size);
     for (int i = 0; i < size; i++) {
       PFormula child = con->query_child(i);
@@ -124,9 +133,9 @@ bool SatSolver :: solve(PFormula &formula) {
 
     // and read the results!
     FILE *fin = fopen((resource_dir + "output").c_str(), "r");
-    char check[10];
+    char check[10] = "";
     if (fin == NULL) return false;
-    fscanf(fin, "%s", check);
+    fscanf(fin, "%9s", check);
     if (strcmp(check, "SAT") == 0) {
       int k;
       while (fscanf(fin, "%d", &k) == 1 && k != 0) {

@@ -1,6 +1,6 @@
 #!/bin/bash
 
 DIRNAME=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
-export PATH=${DIRNAME}:${DIRNAME}/resources/:$PATH
+export PATH=${DIRNAME}:${DIRNAME}/bin:${DIRNAME}/resources/:$PATH
 wanda.exe --global "$@"
 

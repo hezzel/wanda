@@ -7,7 +7,9 @@ SRC_DIRS := ./src
 TARGET_EXEC := wanda.exe
 CONVERTER_EXEC := converter.exe
 SAT_SOLVER_REPO := https://github.com/deividrvale/minisat.git
-NATT_SRC_ZIP := NaTT.2.3.tar.gz
+# Wanda writes first-order systems in the human-readable format, which NaTT 2.x
+# cannot read; so do not replace this by a newer version.
+NATT_SRC_ZIP := NaTT.1.9.src.tar.gz
 
 # All sources compose Wanda, execept 'converter.cpp' which is a secondary utility.
 SRCS := $(shell find $(SRC_DIRS) -name '*.cpp')
@@ -98,13 +100,12 @@ $(BUILD_DIR)/NaTT:
 	@mkdir -p $(dir $(BUILD_DIR))
 	tar -xf resources/$(NATT_SRC_ZIP) -C $(BUILD_DIR)
 	@echo "Building NaTT using opam..."
-	opam install ocamlfind ocamlgraph re
-	opam install xml-light
-	cd $(BUILD_DIR)/NaTT && $(MAKE)
+	opam install ocamlfind ocamlgraph
+	cd $(BUILD_DIR)/NaTT && $(MAKE) NaTT.exe
 	@echo "Done."
 	@echo "Installing NaTT as the firstorder prover in Wanda's resources folder."
 	rm -rf $(BIN_DIR)/resources/natt/NaTT.exe
-	cp $(BUILD_DIR)/NaTT/bin/NaTT.exe $(BIN_DIR)/resources/natt
+	cp $(BUILD_DIR)/NaTT/NaTT.exe $(BIN_DIR)/resources/natt
 
 install_resources :
 	@echo "Installing resources to binary folder..."

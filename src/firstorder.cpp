@@ -541,7 +541,7 @@ string FirstOrderSplitter :: determine_nontermination(
     return "MAYBE";
   }
 
-  reason = " || The following well-typed term is terminating: " +
+  reason = " || The following well-typed term is non-terminating: " +
     counterexample + "\n || \n";
 
   // get comments

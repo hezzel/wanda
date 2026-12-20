@@ -625,7 +625,7 @@ bool DependencyFramework :: termination_loop() {
     delete prob;
   }
 
-  wout.print("As all dependency pair problems were succesfully "
+  wout.print("As all dependency pair problems were successfully "
     "simplified with sound (and complete) processors until nothing "
     "remained, we conclude termination.\n");
 
@@ -970,7 +970,7 @@ bool DependencyFramework :: poly_processor(DPProblem *prob,
   }
   else {
     wout.verbose_print("Unfortunately, our attempt with POLY met "
-      "with little succes.\n");
+      "with little success.\n");
     wout.abort_method("poly redpair");
     return false;
   }
@@ -985,7 +985,7 @@ bool DependencyFramework :: horpo_processor(DPProblem *prob,
     wout.print("Since this representation is not advantageous for "
       "the higher-order recursive path ordering, we present the "
       "strict requirements in their unextended form, which is "
-      "not problematic since for any F, s and substituion " +
+      "not problematic since for any F, s and substitution " +
       wout.gamma_symbol() + ": (F s)" + wout.gamma_symbol() + " " +
       wout.beta_symbol() + "-reduces to F(s)" + wout.gamma_symbol() +
       ".)\n");

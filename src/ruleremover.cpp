@@ -104,7 +104,7 @@ bool RuleRemover :: attempt_rule_removal(Alphabet &F, Ruleset &R,
       !all_at_once))
     return true;
 
-  wout.print("about to return\n");
+  wout.verbose_print("All rule removal attempts failed.\n");
   delete prob;
 
   // nothing worked :(

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Written by Claude Code (Anthropic's AI coding assistant).
+# Called by WANDA as: firstorderprover <file> <timeout>.
+# Prints YES, NO or MAYBE, followed by NaTT's explanation.
+# The characters % and ~ occur in WANDA's generated names, but NaTT rejects them.
+log=$(mktemp)
+sed -e 's/%/PeRCenT/g' -e 's/~/TIlDe/g' "$1" | /opt/wanda/NaTT.exe 2> "$log"
+cat "$log"
+rm -f "$log"

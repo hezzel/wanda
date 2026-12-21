@@ -1,0 +1,6 @@
+#!/bin/sh
+# Written by Claude Code (Anthropic's AI coding assistant).
+# Called by WANDA as: satsolver <input> <output>.
+# WANDA declares more variables than it uses.  MiniSat's warning about that is
+# harmless, so it is left out; other messages are still shown.
+/usr/bin/minisat "$@" 2>&1 > /dev/null | grep -v 'DIMACS header mismatch' >&2

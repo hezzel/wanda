@@ -1,0 +1,48 @@
+#!/bin/bash
+# Written by Claude Code (Anthropic's AI coding assistant).
+# Runs WANDA from any directory.
+#
+# WANDA looks for its back ends in ./resources and writes temporary files there.
+# So we give every run a private directory, which also makes parallel runs safe,
+# and pass the user's files by absolute path.
+
+here=$PWD
+args=()
+pending=""     # options from the previous argument that still need a value
+
+for arg in "$@"; do
+  if [ -n "$pending" ]; then
+    # WANDA has at most one value per option letter; only -o takes a path
+    [ "${pending:0:1}" = o ] && [[ $arg != /* ]] && arg=$here/$arg
+    pending=${pending:1}
+  elif [[ $arg == --output=* ]]; then
+    out=${arg#--output=}
+    [[ $out != /* ]] && arg=--output=$here/$out
+  elif [[ $arg == --* ]]; then
+    :
+  elif [[ $arg == -* ]]; then
+    pending=${arg//[^fidqyon]/}
+  elif [[ $arg =~ ^[0-9]*$ ]]; then
+    :            # a timeout, which WANDA ignores
+  else
+    if [ ! -f "$arg" ]; then
+      echo "ERROR" 
+      echo "File not found: $arg" >&2
+      exit 1
+    fi
+    [[ $arg != /* ]] && arg=$here/$arg
+  fi
+  args+=("$arg")
+done
+
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+mkdir "$run/resources"
+ln -s /opt/wanda/satsolver        "$run/resources/satsolver"
+ln -s /opt/wanda/firstorderprover "$run/resources/firstorderprover"
+ln -s /opt/wanda/xtc2tpdb.xsl     "$run/resources/xtc2tpdb.xsl"
+# There is no freely distributable prover that gives the counterexamples WANDA
+# needs for first-order non-termination, so this one never answers.
+ln -s /bin/true                   "$run/resources/firstordernonprover"
+
+cd "$run" && /opt/wanda/wanda.exe "${args[@]}"

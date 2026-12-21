@@ -1,5 +1,7 @@
 # Installing WANDA
 
+*Most of this file was written by Claude Code (Anthropic's AI coding assistant).*
+
 WANDA runs on Linux (x86-64). The `Makefile` also has rules for macOS; see below.
 If you have Docker, you can use that instead; see the last section.
 
@@ -92,7 +94,7 @@ There are two ways to run WANDA:
 Do not run WANDA several times in parallel from the same directory: the runs would overwrite each
 other's temporary files.
 
-The arguments and input formats are described in `README.md`.
+The arguments and input formats are described in `README.txt`.
 
 ## Using other back ends
 
@@ -175,10 +177,11 @@ The programs that were built are placed in `bin/resources/`. Both ways of runnin
 
 ## Docker
 
-The directory `docker/` contains a Docker set-up that builds WANDA and NaTT from source, and
-includes the benchmarks. In the main directory of WANDA, run:
+The directory `docker/` contains a Docker set-up that builds WANDA and NaTT from source.
+In the main directory of WANDA, run:
 
     docker build -t wanda --build-context src=. docker
-    docker run --rm wanda /benchmarks/afs/Mixed_HO_10_map.afs
+    docker run --rm -v "$PWD/benchmarks":/work:ro wanda afs/Mixed_HO_10_map.afs
 
-See `docker/README.md` for how to use it on your own files and how to run the benchmarks.
+See `docker/README.md` for how to use it on your own files, and on the benchmarks of the
+Termination Problem Database.

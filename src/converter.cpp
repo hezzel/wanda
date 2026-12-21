@@ -29,6 +29,7 @@
 #include "inputreaderafs.h"
 #include "inputreaderafsm.h"
 #include "inputreaderatrs.h"
+#include "inputreaderari.h"
 #include "xmlreader.h"
 #include "substitution.h"
 
@@ -50,10 +51,10 @@ void Converter :: run(vector<string> args) {
     string form1 = inputformat;
     if (form1 == "") form1 = get_extension(files[i]);
     if (form1 != "afsm" && form1 != "afs" && form1 != "xml" &&
-        form1 != "atrs") {
+        form1 != "atrs" && form1 != "ari") {
       cout << "Cannot convert file: " << files[i] << ": no legal "
            << "input type given." << endl << "(Legal types are "
-           << "AFSM, AFS, XML and ATRS..)" << endl;
+           << "AFSM, AFS, ARI, XML and ATRS..)" << endl;
       continue;
     }
     string form2 = outputformat;
@@ -215,9 +216,9 @@ bool Converter :: read_arguments(vector<string> args) {
 
   if (inputformat != "afsm" && inputformat != "afs" &&
       inputformat != "xml" && inputformat != "atrs" &&
-      inputformat != "") {
+      inputformat != "ari" && inputformat != "") {
     cout << err << "illegal input format: can only read "
-         << "AFSM, AFS, XML or ATRS." << endl;
+         << "AFSM, AFS, ARI, XML or ATRS." << endl;
     return false;
   }
 
@@ -272,6 +273,19 @@ void Converter :: convert(string form1, string form2, string fname) {
     else output(print_afsm(Sigma, rules), "afsm", fname);
     return;
   }
+
+  // ari => afsm: this one's easy too
+  if (form1 == "ari" && form2 == "afsm") {
+    Alphabet Sigma;
+    vector<MatchRule*> rules;
+    InputReaderARI iari;
+    if (iari.read_file(fname, Sigma, rules) != 0) {
+      cout << "Could not read " << fname << ":\n  "
+           << iari.query_warning() << endl;
+    }
+    else output(print_afsm(Sigma, rules), "afsm", fname);
+    return;
+  }
   
   // read the input into an afs (it always either *is* one, or needs
   // to be converted to it)
@@ -281,20 +295,30 @@ void Converter :: convert(string form1, string form2, string fname) {
     afs = iatrs.read_as_afs(fname);
     if (afs != NULL) afs->recalculate_arity();
   }
-  if (form1 != "afsm" && afs == NULL) {
+  if (form1 != "afsm" && form1 != "ari" && afs == NULL) {
     cout << "Could not read " << fname << ":\n  ";
     if (form1 == "atrs") cout << iatrs.query_warning() << endl;
     else cout << iafs.query_warning() << endl;
     return;
   }
-  if (form1 == "afsm") {
+  if (form1 == "afsm" || form1 == "ari") {
     Alphabet Sigma;
     vector<MatchRule*> rules;
-    InputReaderAFSM iafsm;
-    if (!iafsm.read_file(fname, Sigma, rules)) {
-      cout << "Could not read " << fname << ":\n  "
-           << iafsm.query_warning() << endl;
-      return;
+    if (form1 == "afsm") {
+      InputReaderAFSM iafsm;
+      if (!iafsm.read_file(fname, Sigma, rules)) {
+        cout << "Could not read " << fname << ":\n  "
+             << iafsm.query_warning() << endl;
+        return;
+      }
+    }
+    else {
+      InputReaderARI iari;
+      if (iari.read_file(fname, Sigma, rules) != 0) {
+        cout << "Could not read " << fname << ":\n  "
+             << iari.query_warning() << endl;
+        return;
+      }
     }
     afs = afsm_to_afs(Sigma, rules);
     if (afs == NULL) {

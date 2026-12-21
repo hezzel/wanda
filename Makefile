@@ -54,6 +54,8 @@ WANDA_OBJS := $(shell find $(BUILD_DIR) -name '*.cpp.o' ! -name 'converter.cpp.o
 $(BIN_DIR)/$(TARGET_EXEC): install_resources build_minisat build_natt $(OBJS) $(WANDA_OBJS)
 	@echo "Building Wanda macOs Executable..."
 	@$(CXX) $(WANDA_OBJS) -o $@ $(LDFLAGS)
+# The included binaries are for Linux, so install the self-built ones.
+install_resources: build_minisat build_natt
 else ifneq (, $(findstring linux, $(SYS)))
 # Build Wanda Executable Linux.
 WANDA_OBJS := $(shell find $(BUILD_DIR) -name '*.cpp.o' ! -name 'converter.cpp.o')
@@ -120,6 +122,15 @@ install_resources :
 	@echo "Installing resources to binary folder..."
 	@mkdir -p $(BIN_DIR)
 	cp -r resources $(BIN_DIR)
+	@# Self-built back ends (make resources, and always on macOS) replace the included binaries.
+	if [ -f $(BUILD_DIR)/minisat/bin/minisat ]; then cp $(BUILD_DIR)/minisat/bin/minisat $(BIN_DIR)/resources/satsolver; fi
+	if [ -f $(BUILD_DIR)/NaTT/NaTT.exe ]; then cp $(BUILD_DIR)/NaTT/NaTT.exe $(BIN_DIR)/resources/natt/; fi
+
+# Build MiniSat and NaTT from source instead of using the included binaries: make resources
+# (make clean returns to the included binaries).
+.PHONY: resources install_resources build_minisat build_natt
+resources: build_minisat build_natt
+	@$(MAKE) install_resources
 
 .PHONY: clean
 clean:

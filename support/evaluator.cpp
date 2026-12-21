@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <vector>
 #include <iostream>
 #include <fstream>
@@ -5,10 +6,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include <dirent.h>
+#include <unistd.h>
 #include <sys/time.h>
+#include <sys/stat.h>
 using namespace std;
 
-#define TIMEOUT "60"
+#define DEFAULT_TIMEOUT "60"
+#define DEFAULT_CONFIG "support/evaluator.in"
+#define DEFAULT_OUTPUT "evaluation/"
+#define DEFAULT_EXECDIR "bin/"
+#define AFSCSS "support/afs.css"
+#define WANDA "./wanda.exe"
+#define CONVERTER "./converter.exe"
+#define MARKER ".evaluator-file"
 
 typedef vector<string> stringlist;
 typedef vector<int> intlist;
@@ -26,10 +36,21 @@ string title;
 string header;
 string footer;
 
+string settings_timeout;
+string settings_config;
+string settings_output;
+string settings_bin;
+
 /* ==================== basic functions ==================== */
 
 void execute(string cmd) {
   system(cmd.c_str());
+}
+
+string get_extension(string filename) {
+  int k = filename.find_last_of('.');
+  if (k == string::npos) return "";
+  else return filename.substr(k+1);
 }
 
 string remove_extension(string filename) {
@@ -42,6 +63,26 @@ string get_basename(string filename) {
   int k = filename.find_last_of('/');
   if (k == string::npos) return filename;
   else return filename.substr(k+1);
+}
+
+/* Makes the filename absolute, and gives a warning if this fails. */
+string make_absolute(const char *filename) {
+  string ret = "";
+  char *rp = realpath(filename, NULL);
+  if (rp == NULL) {
+    cout << "Could not find absolute path of " << filename << " ."
+         << endl;
+  }
+  else ret = rp;
+  free(rp);
+  return ret;
+}
+
+string trim(string s) {
+  int start = s.find_first_not_of(" \t\r\n");
+  int end = s.find_last_not_of(" \t\r\n");
+  if (start == string::npos) return "";
+  return s.substr(start, end - start + 1);
 }
 
 string str(int i) {
@@ -73,16 +114,17 @@ string run_test(string filename, string settings, string outpfile,
 
   // run wanda with the given settings
   gettimeofday(&starttime, NULL);
-  cout << "running ./wanda.exe " << settings << " " << filename
+  cout << "running " << WANDA << " " << settings << " " << filename
        << " ... ";
   cout.flush();
-  execute("timeout " TIMEOUT " ./wanda.exe " + settings + " " +
-          filename + " > evaluator.tmp");
+  execute("timeout " + settings_timeout + " " + WANDA " " +
+          settings + " " + filename + " > " + settings_output +
+          "evaluator.tmp");
   cout << " done" << endl;
   gettimeofday(&endtime, NULL);
 
   // read the generated file
-  ifstream inp("evaluator.tmp");
+  ifstream inp(settings_output + "evaluator.tmp");
   string answer = "", txt = "";
   while (!inp.eof()) {
     string line;
@@ -91,11 +133,11 @@ string run_test(string filename, string settings, string outpfile,
     else txt += line + "\n";
   }
   inp.close();
-  execute("rm evaluator.tmp");
+  execute("rm " + settings_output + "evaluator.tmp");
 
   // print output file
   if (outpfile != "") {
-    outpfile = "evaluation/details/" + outpfile;
+    outpfile = settings_output + "details/" + outpfile;
     ofstream outp(outpfile.c_str());
     outp << txt;
     outp.close();
@@ -111,10 +153,36 @@ string run_test(string filename, string settings, string outpfile,
 
 /* ==================== making the page ==================== */
 
-void htmlify_input_file(int number) {
-  string filename = remove_extension(get_basename(files[number]));
-  execute("./converter.exe " + files[number] +
-          " -f html > evaluation/details/" + filename + ".html");
+/** This creates a file under details/ and returns its name. */
+string make_replacement_file(int number) {
+  string base = get_basename(files[number]);
+  string filename = str(number) + "-" + remove_extension(base);
+  if (get_extension(base) == "xml") {
+    filename += ".html";
+    execute(CONVERTER " " + files[number] +
+            " -f html > " + settings_output + "details/" + filename);
+  }
+  else {
+    filename += ".txt";
+    execute("cp " + files[number] + " " + settings_output +
+            "details/" + filename);
+  }
+  return filename;
+}
+
+int get_shared_cutoff() {
+  if (files.size() == 0) return 0;
+  int ret = 0;
+  while (true) {
+    int k = files[0].find('/', ret);
+    if (k == string::npos) return ret;
+    k += 1;
+    string start = files[0].substr(0,k);
+    for (int i = 1; i < files.size(); i++) {
+      if (files[i].substr(0,k) != start) return ret;
+    }
+    ret = k;
+  }
 }
 
 void make_page() {
@@ -122,6 +190,8 @@ void make_page() {
 
   cout << "creating page ...";
   cout.flush();
+
+  int cutoff = get_shared_cutoff();
 
   string page =
     "<html>\n"
@@ -182,11 +252,12 @@ void make_page() {
   page += "      </tr>\n";
 
   for (j = 0; j < files.size(); j++) {
-    string filename = remove_extension(get_basename(files[j]));
+    string filename = make_replacement_file(j);
+    string desc = remove_extension(files[j]).substr(cutoff);
 
     page += "      <tr>\n"
       "        <td class=\"filename\"><a href=\"details/" + filename +
-      ".html\">" + filename + "</a></td>\n";
+      "\">" + desc + "</a></td>\n";
 
     for (i = 0; i < setup_names.size(); i++) {
       string result = test_results[i][j];
@@ -269,7 +340,7 @@ void make_page() {
     "  </body>\n"
     "</html>\n";
 
-  ofstream pagefile("evaluation/page.html");
+  ofstream pagefile(settings_output + "page.html");
   pagefile << page;
   pagefile.close();
 
@@ -283,7 +354,7 @@ bool read_setup() {
   int k;
   string name, args;
 
-  ifstream fin("evaluator.in");
+  ifstream fin(settings_config);
   while (true) {
     string input;
     getline(fin, input);
@@ -298,13 +369,13 @@ bool read_setup() {
     if (stage < 2) {
       k = input.find(':');
       if (k == string::npos) {
-        cout << "error reading evaluator.in: could not parse ["
+        cout << "error reading config file: could not parse ["
              << input << "]." << endl;
         fin.close();
         return false;
       }
-      name = input.substr(0,k-1);
-      args = input.substr(k+1);
+      name = trim(input.substr(0,k));
+      args = trim(input.substr(k+1));
     }
 
     if (stage == 0) {       // reading setup
@@ -329,23 +400,25 @@ bool read_setup() {
   fin.close();
 
   if (setup_names.size() == 0 && query_names.size() == 0) {
-    cout << "error reading evaluator.in: file is empty!" << endl;
+    cout << "error reading config file: file is empty!" << endl;
     return false;
   }
 
   return true;
 }
 
-void add_directory_contents(string dirname) {
+void add_directory_contents(string dirname, bool sortthem) {
   DIR *dir;
   struct dirent *ent;
+  int start = files.size();
   if ((dir = opendir(dirname.c_str())) != NULL) {
+    if (dirname[dirname.length()-1] != '/') dirname += "/";
     /* print all the files and directories within directory */
     while ((ent = readdir(dir)) != NULL) {
       string fullname = dirname + ent->d_name;
       if (ent->d_name[0] == 0 || ent->d_name[0] == '.') continue;
       if (ent->d_type == DT_DIR)
-        add_directory_contents(fullname + "/");
+        add_directory_contents(fullname + "/", false);
       else files.push_back(fullname);
     }
     closedir (dir);
@@ -354,6 +427,110 @@ void add_directory_contents(string dirname) {
     perror ("");
     //return EXIT_FAILURE;
   }
+  if (sortthem) sort(files.begin() + start, files.end());
+}
+
+bool parse_arguments(int argc, char**argv) {
+  settings_timeout = DEFAULT_TIMEOUT;
+  settings_config = "";
+  settings_output = "";
+  settings_bin = "";
+  for (int i = 1; i < argc; i++) {
+    if (argv[i][0] == 0) continue;
+    if (argv[i][0] == '-') {
+      string a = argv[i];
+      if (a.substr(0, 10) == "--timeout=") {
+        settings_timeout = a.substr(10);
+      }
+      else if (a.substr(0, 9) == "--config=") {
+        settings_config = make_absolute(a.substr(9).c_str());
+        if (settings_config == "") return false;
+      }
+      else if (a.substr(0, 9) == "--output=") {
+        string oname = a.substr(9);
+        if (oname == "") {
+          cout << "Output directory cannot be empty!" << endl;
+          return false;
+        }
+        execute("mkdir -p " + oname);
+        settings_output = make_absolute(oname.c_str());
+        if (settings_output == "") return false;
+        settings_output += "/";
+      }
+      else if (a.substr(0, 6) == "--bin=") {
+        settings_bin = make_absolute(a.substr(6).c_str());
+        if (settings_bin == "") return false;
+        settings_bin += "/";
+      }
+      else {
+        cout << "Unknown setting: " << a << endl;
+        return false;
+      }
+    }
+    else {
+      struct stat st;
+      if (stat(argv[i], &st) != 0) {
+        cout << "Cannot stat " << argv[i] << endl;
+        return false;
+      }
+      else {
+        string absolute = make_absolute(argv[i]);
+        if (absolute == "") return false;
+        if (S_ISDIR(st.st_mode)) {
+          add_directory_contents(absolute + "/", true);
+        }
+        else files.push_back(absolute);
+      }
+    }
+  }
+
+  if (settings_config == "") {
+    settings_config = make_absolute(DEFAULT_CONFIG);
+    if (settings_config == "") {
+      cout << "No config file given, aborting." << endl;
+      return false;
+    }
+  }
+  if (settings_output == "") {
+    execute("mkdir -p " DEFAULT_OUTPUT);
+    settings_output = make_absolute(DEFAULT_OUTPUT) + "/";
+    if (settings_output == "/") {
+      cout << "No output directory given, aborting." << endl;
+      return false;
+    }
+  }
+  if (settings_bin == "") {
+    settings_bin = make_absolute(DEFAULT_EXECDIR) + "/";
+    if (settings_bin == "/") {
+      cout << "No bin/ directory given, aborting." << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+/*
+ * create the OUTPUT/details folder, deleting it if it was there
+ * before
+ */
+bool create_details() {
+  string path = settings_output + "details/";
+  // if the details directory already exists, delete it
+  struct stat st;
+  if (stat(path.c_str(), &st) == 0) {
+    if (!ifstream((path + MARKER).c_str()).good()) {
+      cout << "The directory " + path + " may not have been created "
+           << "by the evaluator.  Hence, I don't dare delete it!  "
+           << "If it's fine, could you please delete this directory "
+           << "yourself before invoking me?" << endl;
+      return false;
+    }
+  }
+  execute("rm -rf " + path);
+  execute("mkdir -p " + path);
+  execute("cp " AFSCSS " " + path);
+  execute("touch " + path + MARKER);
+  return true;
 }
 
 int main(int argc, char **argv) {
@@ -361,46 +538,61 @@ int main(int argc, char **argv) {
 
   if (argc == 1) {
     cout << "Welcome, earthling!" << endl << endl;
-    cout << "EVALUATOR uses an input file evaluator.in; this file "
-         << "should have the following format:" << endl << endl;
+    cout << "EVALUATOR uses an input file (by default this is "
+         << "support/evaluator.in but you can supply an alternative "
+         << "file); this file should have the following format:"
+         << endl << endl;
     cout << "First, a number of entries a : b, where a is the title "
          << "which you would like to appear in the table generated "
          << "by EVALUATOR, and b are the runtime arguments to send "
          << "to WANDA.  Each of these entries should be on a "
          << "separate line." << endl << endl;
-    cout << "Then, a number of entries of the form title : query, "
-         << "where title is the title you would like to appear in "
-         << "the table, and query is the query to be asked of "
-         << "WANDA (something like \"local\" or \"leftlinear\".  "
-         << "If you have no queries, just refrain from supplying "
-         << "this field." << endl << endl;
-    cout << "After the next newline, supply the title for the html "
-         << "page, then another newline, and on the lines after "
-         << "that, the html text to be placed at the top of the "
-         << "page.  If you want to add additional text at the "
-         << "bottom of the page, supply another newline and follow "
-         << "up with the text you want to be placed at the bottom!"
+    cout << "Then, following an empty line, a number of entries of "
+         << "the form title : query, where title is the title you "
+         << "would like to appear in the table, and query is the "
+         << "query to be asked of WANDA (something like \"local\" "
+         << "or \"leftlinear\").  If you have no queries, just "
+         << "refrain from supplying this field, but note that you "
+         << "then need two empty lines before the next bit (i.e., "
+         << "one empty line for the 0 query lines, one empty line "
+         << "for the next part)."
+         << endl << endl;
+    cout << "After the next empty line, supply the title for the "
+         << "html page, then another empty line, and on the lines "
+         << "after that, the html text to be placed at the top of "
+         << "the page.  If you want to add additional text at the "
+         << "bottom of the page, supply another empty line and "
+         << "follow up with the text you want to be placed at the "
+         << "bottom!"
          << endl << endl;
     cout << "Invoke EVALUATOR with as arguments the files on which "
          << "you want to run WANDA (or a directory, in which you "
-         << "want to check all files recursively)." << endl << endl;
+         << "want to check all files recursively).  (Note that you "
+         << "get *everything* in the directory, including files "
+         << "WANDA does not support).  In addition, you can specify "
+         << "the timeout (in seconds), output directory (by default "
+         << "this is evaluation/), configuration file and location "
+         << "of the directory that contains wanda.exe (by default, "
+         << "this is bin/), using, e.g., ./bin/evaluator.exe "
+         << "<file1> <dir2> <dir3>/*.afsm --timeout=5 "
+         << "--output=test/test3/ --config=test/test3.in "
+         << "--bin=bin/" << endl << endl;
+    cout << "Note: this script assumes that there are no spaces in "
+         << "any file or directory names.  The result of the tests "
+         << "is written to <output>/page.html."
+         << endl << endl;
     return 0;
   }
 
+  if (!parse_arguments(argc, argv)) return 0;
   if (!read_setup()) return 0;
-  for (i = 1; i < argc; i++) {
-    if (argv[i][0] != 0 && argv[i][strlen(argv[i])-1] == '/')
-      add_directory_contents(argv[i]);
-    else files.push_back(argv[i]);
-  }
+  if (!create_details()) return 0;
 
-  system("rm -r evaluation/details");
-  system("mkdir evaluation/details");
-  system("cp support/afs.css evaluation/details");
-
-  // create input files
-  for (i = 0; i < files.size(); i++) {
-    htmlify_input_file(i);
+  // get into the right directory
+  if (chdir(settings_bin.c_str()) != 0) {
+    cout << "Cannot change to directory " << settings_bin << "!"
+         << endl;
+    return 0;
   }
 
   // determine data for each setup

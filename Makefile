@@ -72,6 +72,15 @@ $(BIN_DIR)/$(CONVERTER_EXEC): $(CONVERTER_OBJS)
 	@mkdir -p $(dir $@)
 	@$(CXX) $(CONVERTER_OBJS) -o $@ $(LDFLAGS)
 
+# Build the benchmark evaluator (not part of the default build): make evaluator
+EVALUATOR_EXEC := evaluator.exe
+.PHONY: evaluator
+evaluator: $(BIN_DIR)/$(EVALUATOR_EXEC)
+
+$(BIN_DIR)/$(EVALUATOR_EXEC): support/evaluator.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+
 # Build step for C++ source
 $(BUILD_DIR)/%.cpp.o: %.cpp
 	mkdir -p $(dir $@)
@@ -123,7 +132,7 @@ clean:
 -include $(DEPS)
 
 
-
+### The following is the old, manually kept makefile.
 
 
 

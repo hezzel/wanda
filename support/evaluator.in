@@ -1,0 +1,20 @@
+dependency pairs full : -d rr
+no first-order tool   : -d rr -i none
+no formative rules    : -d rr,fr
+no usable rules       : -d rr,ur
+no subterm criterion  : -d rr,sc
+no dependency graph   : -d rr,graph
+only subcrit, graph   : -d rr,poly,horpo -i none
+only subcrit, graph, FO-tool : -d rr,poly,horpo
+dynamic DP with only these : -d rr,poly,horpo,static
+
+eta? : etalong
+pfp? : pfp
+
+Dependency Pair Optimisations
+
+    <h1>Wanda: comparison of features of the dependency pair framework</h1>
+    <p>This group of experiments considers the power created by the various techniques available for the dependency pair approach / framework.</p>
+
+    <p class="footer">&nbsp;</p>
+

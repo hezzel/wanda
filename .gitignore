@@ -1,60 +1,23 @@
-# Created by https://www.toptal.com/developers/gitignore/api/cmake,c++
-# Edit at https://www.toptal.com/developers/gitignore?templates=cmake,c++
+# Build output (make; removed by make clean)
+build/
+bin/
+
+# Results of the benchmark evaluator (support/evaluator.cpp)
+evaluation/
+
+# Temporary files WANDA writes when run from the repository root
+/resources/input
+/resources/output
+/resources/system.trs
+/resources/result.trs
+/resources/natt/stderr.txt
+/resources/natt/tmp.time
+
+# ... and in the current directory when run with --global (e.g. via ./WANDA)
+/input
+/output
+/system.trs
+/result.trs
+
+# macOS
 .DS_Store
-
-# Build folders
-build
-bin
-
-### C++ ###
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-### CMake ###
-CMakeLists.txt.user
-CMakeCache.txt
-CMakeFiles
-CMakeScripts
-Testing
-Makefile
-cmake_install.cmake
-install_manifest.txt
-compile_commands.json
-CTestTestfile.cmake
-_deps
-
-### CMake Patch ###
-# External projects
-*-prefix/
-
-# End of https://www.toptal.com/developers/gitignore/api/cmake,c++

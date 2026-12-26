@@ -1,0 +1,6 @@
+#!/bin/bash
+# Written by Claude Code (Anthropic's AI coding assistant).
+# AProVE calls its SAT solver by the name "minisat"; this passes the call on to
+# WANDA's own SAT solver, ../satsolver.
+DIRNAME=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
+exec "${DIRNAME}/../satsolver" "$@"

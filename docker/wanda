@@ -41,6 +41,9 @@ mkdir "$run/resources"
 ln -s /opt/wanda/satsolver        "$run/resources/satsolver"
 ln -s /opt/wanda/firstorderprover "$run/resources/firstorderprover"
 ln -s /opt/wanda/xtc2tpdb.xsl     "$run/resources/xtc2tpdb.xsl"
+# AProVE, for --firstorder=aprove; its minisat script calls /opt/wanda/satsolver
+ln -s /opt/wanda/aprove           "$run/resources/aprove"
+ln -s /opt/wanda/aprove-1.4.0     "$run/resources/aprove-1.4.0"
 # There is no freely distributable prover that gives the counterexamples WANDA
 # needs for first-order non-termination, so this one never answers.
 ln -s /bin/true                   "$run/resources/firstordernonprover"

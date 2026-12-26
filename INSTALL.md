@@ -30,6 +30,11 @@ Optional: `xsltproc`, which is only needed to read *first-order* systems in XML 
 
     sudo apt install xsltproc
 
+Optional: Java 25 or newer, which is only needed to use AProVE as the first-order termination
+prover instead of NaTT (see "Using other back ends" below).
+
+    sudo apt install openjdk-25-jre-headless
+
 ### Building
 
 In the main directory of WANDA, run:
@@ -120,6 +125,21 @@ replacing a file.
 You can also choose a prover in `resources/` with the options `--firstorder` and
 `--firstordernon`.
 
+A second first-order termination prover is included: AProVE, in `resources/aprove-1.4.0/`. To
+use it instead of NaTT, add `--firstorder=aprove` (or `-i aprove`):
+
+    ./WANDA -i aprove benchmarks/afs/Mixed_HO_10_map.afs
+
+AProVE needs Java 25 or newer, which can be installed on Ubuntu or Debian with:
+
+    sudo apt install openjdk-25-jre-headless
+
+Nothing else has to be installed. Without Java, the prover answers `MAYBE`, and with
+`--verbose` WANDA shows why. AProVE uses WANDA's SAT solver, and also the SMT solvers `yices`
+(version 1) and `z3` if they are installed, but it does not need them. The script
+`resources/aprove` gives AProVE 10 seconds per call: this is to push AProVE towards faster
+strategies, to allow Wanda enough time to complete the higher-order part of the proof afterwards.
+
 ## Running experiments
 
 The program `support/evaluator.cpp` runs WANDA with several settings on a set of benchmarks, and
@@ -171,14 +191,19 @@ binaries are for Linux. In addition to a C++ compiler and `make`, you need:
 
         export PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$PATH"
 
+  * optionally Java 25 or newer, for AProVE. Homebrew's `openjdk` does not put `java` in your
+    `PATH` by itself, so add it:
+
+        export PATH="$(brew --prefix)/opt/openjdk/bin:$PATH"
+
 The programs that were built are placed in `bin/resources/`. Both ways of running WANDA use them:
 `wanda.exe` from `bin/`, and the launcher `./WANDA`, which looks in `bin/resources/` before
 `resources/`. WANDA has not been tested on macOS yet.
 
 ## Docker
 
-The directory `docker/` contains a Docker set-up that builds WANDA and NaTT from source.
-In the main directory of WANDA, run:
+The directory `docker/` contains a Docker set-up that builds WANDA and NaTT from source, and also
+contains AProVE with Java. In the main directory of WANDA, run:
 
     docker build -t wanda --build-context src=. docker
     docker run --rm -v "$PWD/benchmarks":/work:ro wanda afs/Mixed_HO_10_map.afs

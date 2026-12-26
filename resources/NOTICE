@@ -19,34 +19,44 @@ arguments from the competition.  Note, however, that the tool will be
 invoked from the main WANDA directory, while it resides inside
 resources/ itself.  This may affect calls to external files.
 
+
+=== aprove
+
+"aprove" is AProVE, a first-order termination analysis tool, last
+updated in November 2026 (release 1.4.0-Capybara).  It is available
+under the LGPL 2.1 licence, which can be found in the licences/
+directory.
+
+Note that AProVE relies on minisat, for which the SAT-solver in the
+resources/ directory is used.  It may also use the SMT-solvers z3 and
+yices if these are installed, but still functions if they are not.
+These are not included in the current release.
+
+New versions of AProVE are available from
+  https://github.com/aprove-developers/aprove-open-source
+
+
 === firstordernonprover
 
 NOT INCLUDED.
 
-You can add "firstordernonprover": a potentially different termination tool
-that is optimised to prove non-termination.  In particular, this version
-should supply a counterexample for termination if possible.
+You can add "firstordernonprover": a potentially different
+termination tool that is optimised to prove non-termination.  In
+particular, this version should supply a counterexample for
+termination if possible.  Like firstorderprover, it should be able
+to read the old human-readable competition format.
 
 
 === satsolver
 
 "satsolver" is MiniSat, a solver for satisfiability problems.  The
 source is available in minisat-2.2.0.tar.gz
-To compile from source, use:
-  > tar xvzf minisat-2.2.0.tar.gz
-  > cd minisat/
-  > export root=<current directory>
-      (if this doesn't work, try export MROOT=<current directory>)
-  > cd simp
-  > make
-And then move the resulting file "minisat" to "satsolver" in the
-resources directory.
 
 MiniSat is released under the MIT licence.  The text of this licence
 can be found in the licences/ directory.
 
 
-To plug in another sat-solver, it suffices if this solver accepts the
+To plug in another SAT-solver, it suffices if this solver accepts the
 format from the sat-competition.  However, note, as before, that the
 tool will be invoked from the main WANDA directory.
 
@@ -54,9 +64,7 @@ tool will be invoked from the main WANDA directory.
 === timeout
 
 "timeout" is a simple bash script to mimic the GNU core utility of
-the same name.  It does not seem to be licenced.  The script
-originates from http://www.odi.ch/prog/timeout.php .
-It does not need to be compiled, just set it to be executable if this
-is not already the case, using
-  > chmod oug+x timeout
+the same name.  It does not carry a licence, but the author has given
+a blanket permission for redistribution.  The script originates from
+http://www.odi.ch/prog/timeout.php .
 

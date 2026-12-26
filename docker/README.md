@@ -3,7 +3,8 @@
 *Most of this file was written by Claude Code (Anthropic's AI coding assistant).*
 
 The image builds WANDA and its first-order back end (NaTT 1.9) from source, on Ubuntu 24.04.
-MiniSat, Z3 and xsltproc come from Ubuntu's packages. No prebuilt binaries are used.
+MiniSat, Z3, xsltproc and Java come from Ubuntu's packages. The only prebuilt program is
+AProVE (`aprove.jar` from WANDA's `resources/`), the alternative first-order back end.
 
 ## Build
 
@@ -28,6 +29,9 @@ The answer should be YES.
 
 The first line of output is YES (terminating), NO (non-terminating) or MAYBE, and the rest is
 the proof. WANDA's options go after the image name; they are described in WANDA's `README.txt`.
+For example, to use AProVE instead of NaTT as first-order termination prover:
+
+    docker run --rm -v "$PWD/benchmarks":/work:ro wanda -i aprove afs/Mixed_HO_10_map.afs
 
 Open a shell in the image, where `wanda` and `wanda-converter` are available:
 

@@ -1,0 +1,33 @@
+#!/bin/bash
+# Written by Claude Code (Anthropic's AI coding assistant).
+# AProVE as first-order termination prover, for: wanda.exe --firstorder=aprove (or -i aprove)
+# Called by WANDA as: aprove <file> <timeout>, where <file> is a first-order TRS in the
+# human-readable TPDB format.  Prints YES, NO or MAYBE, followed by AProVE's proof.
+#
+# AProVE (https://aprove.informatik.rwth-aachen.de, LGPL-2.1) is a Java program and needs
+# Java 25 or newer.  It also calls "minisat" (see aprove-1.4.0/minisat) and, if installed,
+# the SMT solvers yices (version 1) and z3; it works without them.
+
+DIRNAME=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
+JAR="${DIRNAME}/aprove-1.4.0/aprove.jar"
+
+# Problems are reported on standard output, where WANDA shows them as the reason for MAYBE.
+if ! command -v java > /dev/null 2>&1; then
+  echo "MAYBE"
+  echo "AProVE could not run: it needs Java 25 or newer, and no java command was found."
+  exit 0
+fi
+version=$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1)
+if [ -z "$version" ] || [ "$version" -lt 25 ]; then
+  echo "MAYBE"
+  echo "AProVE could not run: it needs Java 25 or newer, but java is version ${version:-unknown}."
+  exit 0
+fi
+
+export PATH="${DIRNAME}/aprove-1.4.0:$PATH"
+# WANDA offers 50 seconds because if the first-order solver fails, then WANDA is likely to
+# fail as well.  However, WANDA still wants to do her own things afterwards, so it would
+# really help if AProVE focuses on techniques that don't take so long!  Hence, AProVE is
+# given the timeout of 10 seconds.  AProVE writes errors on standard error (for instance
+# when yices is missing), which WANDA should not pass on, so they are discarded.
+java -ea -jar "$JAR" -m wst -p plain -t 10 "$1" 2> /dev/null

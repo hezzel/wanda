@@ -33,10 +33,10 @@ You can also run Wanda without a first-order tool, by invoking her
 with parameter -i none.
 
 To simplify installation, pre-compiled linux binaries of open-source
-tools (minisat for the sat-solver, and NaTT for the first-order
-termination tool) are included in the resources/ directory.  In case
-these binaries do not work on your setup, you can also use
-`make resources` to compile them from scratch.  (Note: `make
+tools (minisat for the sat-solver, and either NaTT or AProVE for the
+first-order termination tool) are included in the resources/
+directory.  In case these binaries do not work on your setup, you can
+also use `make resources` to compile them from scratch.  (Note: `make
 resources` only builds the backends; you still need to run `make` to
 compile Wanda herself.)
 
@@ -49,7 +49,9 @@ Compiling the resources requires git, cmake and opam, as well as zlib
 headers (e.g., zlib1g-dev).
 
 Running the included binaries (and the ones obtained from `make
-resources`) requires libz, libstdc++, libgomp.
+resources`) requires libz, libstdc++, libgomp.  If AProVE is used as
+a back-end instead of the default NaTT, Java 25 is required
+(openjdk-25-jre-headless).
 
 To be able to read first-order systems in XML format, xsltproc
 should also be installed on the system.
@@ -87,6 +89,15 @@ To build the docker image, run the following in the repository root
 To run it on a file you have locally, try for instance:
 
   > docker run --rm -v "$PWD":/work:ro wanda benchmarks/afs/Mixed_HO_10_map.afs
+
+Or, if you want to use AProVE instead of NaTT as the first-order
+solver, and want verbose output and no use of the subterm criterion:
+
+  > docker run --rm -v "$PWD/benchmarks":/work:ro wanda --verbose -i aprove -d subcrit afs/Mixed_HO_10_if.afs
+
+(Note that AProVE can be used because it is included in the
+installation; the docker setup does not allow non-included backend
+tools to be used.)
 
 See docker/README.d` for more information on how to use the docker
 image for testing.

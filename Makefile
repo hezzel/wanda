@@ -114,9 +114,6 @@ $(BUILD_DIR)/NaTT:
 	opam install ocamlfind ocamlgraph
 	cd $(BUILD_DIR)/NaTT && $(MAKE) NaTT.exe
 	@echo "Done."
-	@echo "Installing NaTT as the firstorder prover in Wanda's resources folder."
-	rm -rf $(BIN_DIR)/resources/natt/NaTT.exe
-	cp $(BUILD_DIR)/NaTT/NaTT.exe $(BIN_DIR)/resources/natt
 
 install_resources :
 	@echo "Installing resources to binary folder..."

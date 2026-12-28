@@ -159,7 +159,7 @@ Command-line arguments:
     directory, but rather available from the path.  This will also
     cause temporary files to be written in the current directory
     rather than a dedicated resource directory. First-order files in
-    xml formats are not supported when this option is used.
+    xml format are not supported when this option is used.
   * --disable=<list>, -d <list>
     You can disable certain features of WANDA; for example to
     disable non-termination proving and rules removal, use

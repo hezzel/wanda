@@ -177,7 +177,9 @@ Command-line arguments:
     - fr: formative rules
     - ur: usable rules
     - fwrt: formative rules with respect to an argument filtering
+        (an experimental feature only for first-order systems)
     - uwrt: usable rules with respect to an argument filtering
+        (an experimental feature only for first-order systems)
     - local: using tags and suchlike improvements for locality
     - graph: use the dependency graph
     - poly: polynomial interpretations
